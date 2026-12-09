@@ -34,9 +34,11 @@ model Product {
   price       Float
   stock       Int      @default(0)
   image       String?
+  categoryId  Int?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  category      Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   cartItems     CartItem[]
   wishlistItems Wishlist[]
   orderItems    OrderItem[]
@@ -49,6 +51,8 @@ model Category {
   description String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  products Product[]
 }
 
 model Order {

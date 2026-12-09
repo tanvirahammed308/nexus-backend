@@ -31,5 +31,9 @@ export class CreateProductDto {
   @Min(0)
   stock?: number;
 
-  
+  @Type(() => Number)
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  categoryId?: number;
 }

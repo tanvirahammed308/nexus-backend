@@ -24,13 +24,23 @@ export class ProductsService {
 
   // GET /api/products
   async findAll() {
-    return this.prisma.product.findMany();
+    return this.prisma.product.findMany({
+      include: {
+        category: true,
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
   }
 
   // GET /api/products/:id
   async findOne(id: number) {
     const product = await this.prisma.product.findUnique({
       where: { id },
+      include: {
+        category: true,
+      },
     });
 
     if (!product) {
@@ -48,9 +58,21 @@ export class ProductsService {
         description: data.description,
         price: data.price,
         stock: data.stock,
+
         ...(data.image !== undefined && {
           image: data.image,
         }),
+
+        ...(data.categoryId != null && {
+          category: {
+            connect: {
+              id: data.categoryId,
+            },
+          },
+        }),
+      },
+      include: {
+        category: true,
       },
     });
 
@@ -76,18 +98,36 @@ export class ProductsService {
         ...(data.name !== undefined && {
           name: data.name,
         }),
+
         ...(data.description !== undefined && {
           description: data.description,
         }),
+
         ...(data.price !== undefined && {
           price: data.price,
         }),
+
         ...(data.stock !== undefined && {
           stock: data.stock,
         }),
+
         ...(data.image !== undefined && {
           image: data.image,
         }),
+
+        ...(data.categoryId !== undefined && {
+          category:
+            data.categoryId === null
+              ? { disconnect: true }
+              : {
+                  connect: {
+                    id: data.categoryId,
+                  },
+                },
+        }),
+      },
+      include: {
+        category: true,
       },
     });
 
